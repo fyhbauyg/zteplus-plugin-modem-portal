@@ -7,6 +7,7 @@ ZTEPlus 插件：在面板里增加「光猫管理」入口，并临时让局域
 - ZTEPlus 侧栏新增「光猫管理」页面；
 - 页面提供「打开光猫后台」按钮，跳转到 `http://192.168.10.1/`；
 - 局域网里的电脑、手机可以直接访问 `http://192.168.10.1/`；
+- 插件卡片「更多操作」新增「读取光猫超管密码」动作，适用于烽火 HG6145D / HG6145D1 移动版；
 - 停止或卸载插件时自动撤销本次添加的地址、路由规则、邻居、SNAT 和防火墙放行，并恢复转发参数。
 
 ## 适用场景
@@ -27,6 +28,24 @@ ZTEPlus 插件：在面板里增加「光猫管理」入口，并临时让局域
 
 > 关键点：部分中兴原厂固件只有 `br0/forwarding=1`，而 `ip_forward`、`all/forwarding`、WAN 物理口 `forwarding` 都是 0；不放行这三项时，路由器自身访问光猫可以成功（通过本地 output 路径），但局域网转发会被丢弃。FORWARD 放行规则也不应限定 `-i br0 -o <WAN>`，否则在桥接下可能匹配不到。
 
+## 超管密码读取（可选动作）
+
+适用于**烽火 HG6145D / HG6145D1 中国移动版**，流程：
+
+1. GET `http://192.168.10.1/cgi-bin/telnetenable.cgi?telnetenable=1&key=<MAC12>` 开启临时 Telnet（`MAC12` 为 `MODEM_MAC` 去掉分隔符后的大写 12 位）；
+2. Telnet 登录：用户名 `admin`，密码 `Fh@` + `MAC12` 后 6 位；
+3. `load_cli factory` → `show admin_name` → `show admin_pwd`；
+4. 读取完成后尝试用 `telnetenable=0&key=<MAC12>` 关闭临时 Telnet。
+
+使用方式：ZTEPlus 插件中心 → `光猫管理入口` 卡片 →「更多操作」→「读取光猫超管密码」，执行结果会显示在卡片下方。
+
+注意：
+
+- 该流程专用于烽火 HG6145D / HG6145D1 移动版；**不适用于中兴 ZXHN F7610M** 等其他型号。
+- 必须先正确填写 `MODEM_MAC`（它同时是 telnet 开启 key 与默认 telnet 口令的来源）。
+- 动作输出会显示账号和当前超管密码；请勿截图或公开分享。插件不把密码写入磁盘或上传。
+- 插件包带一个仅 `arm64` 的助手 `bin/modem-superpass`（Go 源码在 `helper/main.go`），用于实现 HTTP + Telnet 交互；因此插件 `arch` 为 `arm64`。
+
 ## 配置
 
 首次安装后，ZTEPlus 会在插件配置目录生成 `modem.env`（也可在插件「配置」页面里编辑），字段如下：
@@ -44,10 +63,13 @@ ZTEPlus 插件：在面板里增加「光猫管理」入口，并临时让局域
 
 ## 构建
 
-`.rpkg` 就是根目录含 `manifest.json` 的 tar.gz 包：
+需要 Go 1.21+（用于编译 `helper/main.go` 的 linux/arm64 助手）：
 
 ```bash
-tar -czf modem-portal.rpkg manifest.json bin scripts web defaults
+./build.sh
+# 等价于：
+# (cd helper && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../bin/modem-superpass .)
+# tar -czf modem-portal.rpkg manifest.json bin scripts web defaults
 ```
 
 ## 安装与使用

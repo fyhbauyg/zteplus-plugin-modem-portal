@@ -12,7 +12,8 @@
 1. 插件安装后显示运行中，侧栏「光猫管理」入口可打开；
 2. 局域网电脑访问 `http://<MODEM_IP>/` 返回 HTTP 200；
 3. 访问 `http://<MODEM_IP>/html/login_CM.html` 返回 HTTP 200；
-4. 外网方向仍可访问（UDP 53 连通性测试通过），PPPoE 上网未受影响。
+4. 外网方向仍可访问（UDP 53 连通性测试通过），PPPoE 上网未受影响；
+5. 「读取光猫超管密码」动作（同一套 Go 助手代码先在 Windows 上对同一台 HG6145D 实测）：`telnetenable.cgi` 返回 HTTP 200，Telnet 登录并执行 `load_cli factory` / `show admin_name` / `show admin_pwd` 成功读回超管账号与密码（值不在本仓库记录），随后 `telnetenable=0` 请求返回 HTTP 200。
 
 ## 关键经验
 

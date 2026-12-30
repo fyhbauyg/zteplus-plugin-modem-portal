@@ -2,12 +2,12 @@
   "format": 1,
   "id": "modem-portal",
   "name": "光猫管理入口",
-  "version": "1.1.0",
-  "revision": 7,
-  "description": "在 ZTEPlus 面板增加「光猫管理」入口，并临时打通主路由 WAN 侧到桥接光猫管理网段（默认 192.168.10.1）的转发路径。",
+  "version": "1.2.0",
+  "revision": 8,
+  "description": "在 ZTEPlus 面板增加「光猫管理」入口，临时打通主路由 WAN 侧到桥接光猫管理网段（默认 192.168.10.1）的转发路径，并可读取 HG6145D 超管密码。",
   "author": "fyhbauyg",
   "homepage": "https://github.com/fyhbauyg/zteplus-plugin-modem-portal",
-  "arch": "any",
+  "arch": "arm64",
   "kind": "service",
   "entry": "bin/run.sh",
   "restart": "on_failure",
@@ -23,6 +23,14 @@
     "net_up": "scripts/net_up.sh",
     "net_down": "scripts/net_down.sh"
   },
+  "actions": [
+    {
+      "id": "get-superpass",
+      "label": "读取光猫超管密码",
+      "command": "scripts/get_superpass.sh",
+      "timeout_s": 45
+    }
+  ],
   "web_ui": {
     "static_dir": "web",
     "path": "/",
