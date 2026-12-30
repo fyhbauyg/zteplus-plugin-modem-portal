@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "modem-portal",
+  "name": "光猫管理入口",
+  "version": "1.1.0",
+  "revision": 7,
+  "description": "在 ZTEPlus 面板增加「光猫管理」入口，并临时打通主路由 WAN 侧到桥接光猫管理网段（默认 192.168.10.1）的转发路径。",
+  "author": "fyhbauyg",
+  "homepage": "https://github.com/fyhbauyg/zteplus-plugin-modem-portal",
+  "arch": "any",
+  "kind": "service",
+  "entry": "bin/run.sh",
+  "restart": "on_failure",
+  "memory_mb": 8,
+  "privileged": true,
+  "config_files": [
+    {
+      "name": "modem.env",
+      "description": "光猫管理入口参数：MODEM_MAC（必填）、LOCAL_IP、LAN_CIDR、WAN_IF"
+    }
+  ],
+  "network": {
+    "net_up": "scripts/net_up.sh",
+    "net_down": "scripts/net_down.sh"
+  },
+  "web_ui": {
+    "static_dir": "web",
+    "path": "/",
+    "mount": "menu",
+    "title": "光猫管理"
+  },
+  "mcp": {
+    "expose_status": true
+  }
+}
