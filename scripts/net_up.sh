@@ -1,7 +1,7 @@
 #!/bin/sh
 # Temporarily connect the LAN to the bridged optical modem's management interface.
 # Everything created here is removed again by net_down.sh.
-echo "[modem-portal] net_up begin (v1.1.0)"
+echo "[modem-portal] net_up begin (v1.2.1)"
 
 CFG="${RPKG_CONFIG_DIR:-/tmp}/modem.env"
 [ -f "$CFG" ] && . "$CFG"
@@ -58,4 +58,4 @@ if /bin/busybox wget -q -T 3 -O /dev/null "http://$MODEM_IP/" >/dev/null 2>&1; t
 else
   echo "[modem-portal] HTTP $MODEM_IP FAILED"
 fi
-echo "[modem-portal] net_up done (v1.1.0)"
+echo "[modem-portal] net_up done (v1.2.1)"
